@@ -1,0 +1,65 @@
+ARC-MOF screening study
+Edgar Clyde R. Lopez
+
+Extract MOF_Study_Upload.zip into one folder. Keep the nine folders together.
+MANIFEST.xlsx lists all files, sizes, checksums and figure captions.
+
+01_Results            Summary workbooks, benchmark winners and response statistics
+02_Figures            Main figures, supporting figures and chart-based graphical abstract
+03_Benchmark          Benchmark scores, fold metrics, descriptor selections and stopping epochs
+04_Analysis_Files     Source code, dependencies, setup and verification scripts
+05_Analysis           Rankings, errors, candidate lists and screening budgets
+06_Data               Complete merged data in five compressed parts
+07_Sensitivity        Transfer, sampling, statistical comparisons and sensitivity checks
+08_Engineering        Capacity frontiers, prediction routes and reconciliation
+09_Scenarios          Purity floors, perturbations and density scenarios
+
+Open 01_Results/Performance.xlsx and 01_Results/Materials.xlsx to review results.
+The code trains the 23 regression configurations locally. No fitted estimators,
+serialized models or prediction caches are distributed.
+
+Quick check on Linux or WSL with Python 3.12 and Bash
+Run from the folder containing START_HERE.txt.
+
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r 04_Analysis_Files/Code/requirements.txt
+python 04_Analysis_Files/prepare.py work
+(cd work && bash run.sh data.py && python graphical_abstract.py)
+python 04_Analysis_Files/check.py work
+
+The preparation step verifies the package and creates a new work directory.
+It reads five consecutive segments of a Zstandard stream in 06_Data and
+reassembles MOF_process_geometry.csv (446,875,441 bytes) locally. Keep the
+parts together. The generated CSV and training outputs can exceed 100 MB.
+To check integrity alone, run python 04_Analysis_Files/prepare.py --verify.
+
+The merged input has 1,392,035 rows. Removing nine structures with incomplete
+descriptors across five processes leaves 278,398 structures with 23 input
+features and 46 responses. The split uses 222,718 training and 55,680
+development structures. The quick check calculates top-percentile overlap
+and the methane capacity penalty. It also checks the reference benchmark
+and selection statistics. The graphical abstract uses saved plotting inputs.
+
+Full refitting after the quick check
+
+(cd work && bash reproduce.sh && bash run_sensitivity.sh)
+python 04_Analysis_Files/check.py work --full
+
+Allow substantial CPU time and several gigabytes of disk space. Start with
+a fresh work directory if inputs or settings change. The main workflow
+runs 5,290 outer-fold and 1,058 final fits. The sensitivity workflow evaluates
+selection rules, training budgets, response eligibility and structural transfer.
+The full check compares the benchmark, paired selection and matched control
+tables with their supplied references. Platform differences may affect ties.
+
+Outputs are written to work/results, work/analysis, work/models, work/scan,
+work/plots and the working directory. Preserve leading zeros in task keys.
+The first digit identifies post-combustion, pre-combustion, natural gas,
+landfill gas or methane storage in order from 0 through 4. The second digit
+identifies the response. Codes 1 and 3 denote mass and volume working capacity.
+
+Source data: https://doi.org/10.5281/zenodo.6908728
+For independent source matching, run merge.py in a separate directory with
+upload/geometric_properties.csv and upload/overall_process.csv. The supplied
+parts already contain the matched data.

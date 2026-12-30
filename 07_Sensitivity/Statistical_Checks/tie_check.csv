@@ -1,0 +1,6 @@
+criterion,tied,original,equal,reverse
+RMSE,0,17.8,17.8,17.8
+Spearman,0,18.28,18.28,18.28
+Recall,17,19.8,19.68,19.56
+nDCG,1,19.42,19.42,19.42
+Minimum loss,45,19.14,18.52,18.4
